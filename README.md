@@ -39,14 +39,14 @@ This project is perfect for beginners exploring full-stack development, REST API
 # 🛠️ Tech Stack
 
 ```
-- Backend
+ Backend
 - Java
 - Spring Boot
 - Spring Web
 - Spring Data JPA
 - MySQL
 - Maven
-- Frontend
+ Frontend
 - HTML
 - CSS
 - JavaScript
@@ -66,24 +66,22 @@ ExpenseTracker/
 │
 ├── src/
 │   ├── main/
-│   │   ├── java/com/example/ExpenseTracker/
-│   │   │    ├── ExpenseTrackerApplication.java
-│   │   │    ├── Controller/
-│   │   │    │     └── ExpenseController.java
-│   │   │    ├── Service/
-│   │   │    │     └── ExpenseService.java
-│   │   │    ├── Repository/
-│   │   │    │     └── ExpenseRepository.java
-│   │   │    └── Model/
-│   │   │          └── Expense.java
-│   │   │
-│   │   └── resources/
-│   │        ├── application.properties
-│   │        └── static/
-│   │              └── index.html
-│   │
-│   └── test/ (optional)
-│
+│      ├── java/com/example/ExpenseTracker/
+│      │    ├── ExpenseTrackerApplication.java
+│      │    ├── Controller/
+│      │    │     └── ExpenseController.java
+│      │    ├── Service/
+│      │    │     └── ExpenseService.java
+│      │    ├── Repository/
+│      │    │     └── ExpenseRepository.java
+│      │    └── Model/
+│      │          └── Expense.java
+│      │
+│      └── resources/
+│           ├── application.properties
+│           └── static/
+│                 └── index.html
+│  
 └── .gitignore
 ```
 
@@ -138,8 +136,7 @@ Visit:
 | GET    | `/api/expenses/monthly-total?month=MM&year=YYYY` | Calculate monthly total |
 ```
 
-#❤️ Author
+#🧠 Developer
 ```
-MUKHIL V
-CSE Student | Java Developer | Spring Boot Enthusiast
+MUKHIL VENKATACHALAM
 ```
