@@ -1,0 +1,163 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>Expense Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#f3f3f3; }
+        .container { max-width:800px; margin:30px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+        form { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+        form input { padding:8px; border-radius:4px; border:1px solid #ccc; }
+        form button { padding:8px 12px; border:none; border-radius:4px; cursor:pointer; background:#2b7cff; color:#fff; }
+        #expenseList { margin-top:12px; }
+        .expense-item { display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #eee; }
+        .controls { margin:10px 0; display:flex; gap:10px; align-items:center; }
+        button { cursor:pointer; }
+    </style>
+
+    <!-- ChartJS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="container">
+    <h1>Expense Tracker</h1>
+
+    <!-- Expense Form -->
+    <form id="expenseForm">
+        <input type="text" id="title" placeholder="Title" required />
+        <input type="text" id="category" placeholder="Category" required />
+        <input type="number" id="amount" placeholder="Amount" step="0.01" required />
+        <input type="date" id="date" required />
+        <button type="submit">Add Expense</button>
+    </form>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button id="refreshBtn">Refresh List</button>
+        <label>Month:
+            <input type="month" id="monthPicker">
+        </label>
+        <button id="monthlyTotalBtn">Get Monthly Total</button>
+    </div>
+
+    <!-- Expenses List -->
+    <div id="expenseList"></div>
+
+    <!-- Chart -->
+    <h3>Monthly Chart</h3>
+    <canvas id="chart" width="600" height="300"></canvas>
+</div>
+
+
+<script>
+    const API = "http://localhost:8080/api/expenses";
+    async function addExpense(e) {
+        e.preventDefault();
+        const expense = {
+            title: document.getElementById("title").value,
+            category: document.getElementById("category").value,
+            amount: parseFloat(document.getElementById("amount").value),
+            date: document.getElementById("date").value
+        };
+
+        const res = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(expense)
+        });
+
+        if (res.ok) {
+            alert("Expense added!");
+            document.getElementById("expenseForm").reset();
+            loadExpenses();
+        } else {
+            alert("Error adding expense");
+        }
+    }
+
+    // Load All Expenses
+    async function loadExpenses() {
+        const res = await fetch(API);
+        const data = await res.json();
+
+        const list = document.getElementById("expenseList");
+        list.innerHTML = "";
+
+        data.forEach(exp => {
+            const div = document.createElement("div");
+            div.className = "expense-item";
+            div.innerHTML = `
+                <div>${exp.title} — ${exp.category}</div>
+                <div>
+                    ₹${exp.amount.toFixed(2)} — ${exp.date}
+                    <button data-id="${exp.id || exp.expenseId}" class="delBtn">Delete</button>
+                </div>
+            `;
+            list.appendChild(div);
+        });
+
+        document.querySelectorAll(".delBtn").forEach(btn =>
+            btn.addEventListener("click", async (ev) => {
+                const id = ev.target.dataset.id;
+                await fetch(`${API}/${id}`, { method: "DELETE" });
+                loadExpenses();
+            })
+        );
+
+        updateChart(data);
+    }
+
+    // Get Monthly Total
+    async function getMonthlyTotal() {
+        const monthVal = document.getElementById("monthPicker").value;
+        if (!monthVal) { alert("Select a month"); return; }
+
+        const [year, month] = monthVal.split("-");
+        const res = await fetch(`${API}/monthly-total?month=${parseInt(month)}&year=${parseInt(year)}`);
+        const total = await res.json();
+
+        alert(`Total for ${monthVal}: ₹${total.toFixed(2)}`);
+    }
+
+    // Update Chart
+    function updateChart(expenses) {
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const totals = new Array(12).fill(0);
+
+        expenses.forEach(e => {
+            if (!e.date) return;
+            const d = new Date(e.date);
+            totals[d.getMonth()] += parseFloat(e.amount);
+        });
+
+        if (window.expChart) {
+            window.expChart.data.datasets[0].data = totals;
+            window.expChart.update();
+            return;
+        }
+
+        const ctx = document.getElementById("chart").getContext("2d");
+        window.expChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: months,
+                datasets: [{
+                    label: "Expenses by Month",
+                    data: totals
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    document.getElementById("expenseForm").addEventListener("submit", addExpense);
+    document.getElementById("refreshBtn").addEventListener("click", loadExpenses);
+    document.getElementById("monthlyTotalBtn").addEventListener("click", getMonthlyTotal);
+
+
+    loadExpenses();
+</script>
+
+</body>
+</html>
